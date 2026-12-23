@@ -7,8 +7,8 @@ Deterministic, no network, no randomness: every run writes the same line.
 import os
 
 ENTRY = (
-    "Sorry, Ms. Patel: my cat has been sitting on my warm shoes since 7:47, "
-    "slow-blinking through three treats and the vacuum. I am negotiating in tuna."
+    "Sorry, Ms. Patel: my cat is sitting on both shoes demanding a "
+    "second breakfast she already ate at 6:12. I paid in tuna. She is checking the receipt."
 )
 
 
