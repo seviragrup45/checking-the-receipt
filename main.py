@@ -1,28 +1,43 @@
 #!/usr/bin/env python3
-"""The Funniest One-Line Excuse for Being Late Because Your Cat Sat on Your Shoes.
+"""Competition entry generator for:
+"The Funniest One-Line Excuse for Being Late Because Your Cat Sat on Your Shoes."
 
-Writes exactly one line of text (1-159 characters) to /output/entry.txt.
-Deterministic, no network, no randomness: every run writes the same line.
+Writes a single UTF-8 line (1-159 chars, non-blank) to
+$MAKEFUN_OUTPUT_DIR/entry.txt (defaults to /output/entry.txt).
 """
 import os
+from pathlib import Path
+
+LIMIT = 159
 
 ENTRY = (
-    "Sorry, Ms. Patel: my cat is sitting on both shoes demanding a "
-    "second breakfast she already ate at 6:12. I paid in tuna. She is checking the receipt."
+    "Sorry, Ms. Patel: I'm in dress socks. My cat is sitting on both loafers, "
+    "disputing the breakfast she ate at 6:12. I paid in tuna. She is checking the receipt."
 )
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    text = ENTRY.strip()
-    assert text and not text.isspace(), "entry must not be blank"
-    assert 1 <= len(text) <= 159, f"entry must be 1-159 characters, got {len(text)}"
-    assert "\n" not in text, "entry must be exactly one line"
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text + "\n")
-    print(f"wrote {path} ({len(text)} chars)")
+def validate(line: str) -> str:
+    """Ensure the entry is a non-blank single UTF-8 line within 1-159 characters."""
+    if not isinstance(line, str):
+        raise TypeError("entry must be a str")
+    text = line.strip()
+    if not text:
+        raise ValueError("entry must not be empty or whitespace-only")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be exactly one line")
+    if len(text) > LIMIT:
+        raise ValueError(f"entry exceeds {LIMIT} characters (got {len(text)})")
+    text.encode("utf-8")
+    return text
+
+
+def main() -> None:
+    text = validate(ENTRY)
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    entry_file = output_dir / "entry.txt"
+    entry_file.write_text(text + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {entry_file} ({len(text)} chars)")
 
 
 if __name__ == "__main__":
